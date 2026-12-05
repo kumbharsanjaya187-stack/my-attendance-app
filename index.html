@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251d"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<title>My Attendance</title>
+</head>
+<body>
+<header class="top">
+  <button class="hamb" id="menuBtn">☰</button>
+  <div><small>PERSONAL WORK TRACKER</small><h1 id="pageTitle">My Attendance</h1></div>
+  <button class="topicon" id="todayBtn" title="Today">⌂</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-page="calendar">Calendar</button>
+  <button class="tab" data-page="reports">Reports</button>
+  <button class="tab" data-page="salary">Salary</button>
+  <button class="tab" data-page="settings">Settings</button>
+</nav>
+<main>
+<section id="calendarPage" class="page active">
+  <div class="monthbar"><button id="prevMonth">‹ Prev</button><button id="monthLabel" class="monthlabel">—</button><button id="nextMonth">Next ›</button></div>
+  <div class="weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+  <div id="calendarGrid" class="calendar"></div>
+  <div class="summary card">
+    <div class="summary-head"><b>Attendance for this month</b><button id="monthInfo">More info</button></div>
+    <div class="legend">
+      <span><i class="present"></i>Present <b id="presentCount">0</b></span>
+      <span><i class="absent"></i>Absent <b id="absentCount">0</b></span>
+      <span><i class="half"></i>Half day <b id="halfCount">0</b></span>
+      <span><i class="off"></i>Weekly off <b id="offCount">0</b></span>
+      <span><i class="leave"></i>Leave <b id="leaveCount">0</b></span>
+      <span><i class="ot"></i>OT <b id="otTotal">0h</b></span>
+    </div>
+    <div class="percentline"><b id="attendancePercent">0%</b><span>Attendance percentage</span></div>
+  </div>
+  <div class="quick card">
+    <b>Quick Attendance</b>
+    <div class="quickrow">
+      <button class="checkin" id="checkIn">Check In</button>
+      <button class="checkout" id="checkOut">Check Out</button>
+    </div>
+    <div class="livegrid">
+      <div><small>Live time</small><strong id="clock">--:--:--</strong></div>
+      <div><small>Time worked today</small><strong id="worked">00:00:00</strong></div>
+      <div><small>Shift</small><strong id="activeShift">Not selected</strong></div>
+    </div>
+  </div>
+</section>
+
+<section id="reportsPage" class="page">
+  <div class="card">
+    <h2>Attendance Insights</h2>
+    <div class="yearbar"><button id="prevYear">‹</button><b id="yearLabel"></b><button id="nextYear">›</button></div>
+    <div class="bigstat"><b id="yearPercent">0%</b><span id="yearSummary">Year summary</span></div>
+    <div class="yeargrid" id="yearGrid"></div>
+  </div>
+  <div class="card">
+    <h2>Search Attendance</h2>
+    <input id="searchDate" type="date"><button class="wide" id="searchDateBtn">Find date</button>
+    <h2 class="subhead">Search Notes</h2>
+    <input id="searchNotes" placeholder="Search your work notes..."><div id="noteResults" class="results"></div>
+  </div>
+  <div class="card">
+    <h2>Reports & Backup</h2>
+    <button class="wide" id="exportCsv">Export attendance CSV</button>
+    <button class="wide secondary" id="backupBtn">Download full backup (JSON)</button>
+    <label class="wide secondary upload">Restore backup (JSON)<input id="restoreFile" type="file" accept=".json,application/json"></label>
+  </div>
+</section>
+
+<section id="salaryPage" class="page">
+  <div class="card">
+    <h2>Calculate Salary</h2>
+    <div class="field"><label>Monthly basic salary (₹)</label><input id="monthlySalary" type="number" min="0" value="30000"></div>
+    <div class="field"><label>Paid days in salary cycle</label><input id="paidDays" type="number" min="1" value="26"></div>
+    <div class="field"><label>OT rate per hour (₹)</label><input id="otRate" type="number" min="0" value="100"></div>
+    <div class="field"><label>Salary cycle</label><select id="salaryCycle"><option value="calendar">Calendar month</option><option value="26">26-day cycle</option><option value="30">30-day cycle</option></select></div>
+    <button class="wide" id="calculateSalary">Calculate Salary</button>
+    <div id="salaryResult" class="salaryresult">Enter your salary rules and calculate.</div>
+  </div>
+  <div class="card">
+    <h2>Advances & Payments</h2>
+    <div class="field"><label>Type</label><select id="paymentType"><option value="advance">Advance / Deduction</option><option value="bonus">Bonus / Addition</option></select></div>
+    <div class="field"><label>Amount (₹)</label><input id="paymentAmount" type="number" min="0" placeholder="Amount"></div>
+    <div class="field"><label>Note</label><input id="paymentNote" placeholder="e.g. Salary advance"></div>
+    <button class="wide" id="addPayment">Add payment</button>
+    <div id="paymentList" class="results"></div>
+  </div>
+  <div class="card">
+    <h2>Leave Balance</h2>
+    <div class="leavegrid">
+      <div><label>CL</label><input id="clBalance" type="number" value="1"></div>
+      <div><label>PL</label><input id="plBalance" type="number" value="0"></div>
+      <div><label>Sick</label><input id="slBalance" type="number" value="0"></div>
+      <div><label>Other</label><input id="otherBalance" type="number" value="0"></div>
+    </div>
+    <button class="wide secondary" id="saveLeave">Save leave balances</button>
+  </div>
+</section>
+
+<section id="settingsPage" class="page">
+  <div class="card">
+    <h2>Shift Settings</h2>
+    <div class="shiftsetting"><b>A / M · Morning</b><div class="twocol"><input id="shiftAStart" type="time" value="06:00"><input id="shiftAEnd" type="time" value="14:00"></div></div>
+    <div class="shiftsetting"><b>B / A · Afternoon</b><div class="twocol"><input id="shiftBStart" type="time" value="14:00"><input id="shiftBEnd" type="time" value="22:00"></div></div>
+    <div class="shiftsetting"><b>C / N · Night</b><div class="twocol"><input id="shiftCStart" type="time" value="22:00"><input id="shiftCEnd" type="time" value="06:00"></div></div>
+    <div class="shiftsetting"><b>G · General</b><div class="twocol"><input id="shiftGStart" type="time" value="09:00"><input id="shiftGEnd" type="time" value="18:00"></div></div>
+    <button class="wide" id="saveShifts">Save shift timings</button>
+  </div>
+  <div class="card">
+    <h2>Marking Rules</h2>
+    <div class="field"><label>Weekly off day</label><select id="weeklyOff"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="none">No fixed weekly off</option></select></div>
+    <button class="wide secondary" id="saveRules">Save rules</button>
+  </div>
+  <div class="card">
+    <h2>Daily Attendance Entry</h2>
+    <p class="muted">Tap any date in the calendar to mark attendance, shift, OT and notes.</p>
+    <button class="wide secondary" id="clearAll">Clear all attendance data</button>
+  </div>
+</section>
+</main>
+
+<div class="drawerback" id="drawerBack"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawerbrand"><b>MY</b><strong>ATTENDANCE</strong><small>Personal attendance manager</small></div>
+  <button data-page="calendar">▦　Calendar & Quick Attendance</button>
+  <button data-page="reports">▤　Search & Year Insights</button>
+  <button data-page="salary">▣　Salary & Payments</button>
+  <button data-page="settings">⚙　Settings & Shifts</button>
+  <button id="drawerClose">Close menu</button>
+</aside>
+
+<div class="modalback" id="modalBack">
+  <div class="modal">
+    <div class="modalhead"><h2 id="modalTitle">Attendance entry</h2><button id="modalClose">✕</button></div>
+    <p class="muted" id="modalDate"></p>
+    <div class="field"><label>Attendance status</label><select id="entryStatus">
+      <option value="present">Present</option><option value="absent">Absent</option><option value="half">Half Day</option><option value="weeklyoff">Weekly Off</option><option value="holiday">Holiday</option><option value="CL">Casual Leave (CL)</option><option value="PL">Privileged Leave (PL)</option><option value="SL">Sick Leave (SL)</option><option value="otherleave">Other Leave</option>
+    </select></div>
+    <div class="field"><label>Shift</label><select id="entryShift"><option value="A">A / M · Morning</option><option value="B">B / A · Afternoon</option><option value="C">C / N · Night</option><option value="G">G · General</option></select></div>
+    <div class="twocol"><div class="field"><label>Check In</label><input id="entryIn" type="time"></div><div class="field"><label>Check Out</label><input id="entryOut" type="time"></div></div>
+    <div class="field"><label>OT hours</label><input id="entryOT" type="number" min="0" step="0.5" placeholder="0"></div>
+    <div class="field"><label>Daily Notes / Handover</label><textarea id="entryNotes" rows="3" placeholder="Work details, breakdown, handover..."></textarea></div>
+    <button class="wide" id="saveEntry">Save attendance</button>
+    <button class="wide danger" id="deleteEntry">Delete this date entry</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
